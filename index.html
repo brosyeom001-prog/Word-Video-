@@ -2,20 +2,31 @@
 <html lang="km">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>English Khmer Word Video</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Word Video Maker</title>
 <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0f172a;color:#e2e8f0;font-family:'Kantumruy Pro',system-ui,sans-serif;padding:40px 14px 30px;max-width:520px;margin:auto}
+body{margin:0 auto;background:#0f172a;color:#e2e8f0;font-family:'Kantumruy Pro',system-ui,sans-serif;max-width:520px;overflow:hidden}
 h1{font-size:20px;margin:0 0 12px}
-canvas{display:block;width:100%;max-height:65vh;object-fit:contain;background:#000;border-radius:14px}
+canvas{display:block;width:100%;height:36vh;height:36dvh;object-fit:contain;background:#000;border-radius:14px}
 textarea,select,input{width:100%;padding:11px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;font:inherit;margin-top:4px}
 label{display:block;margin-top:12px;font-size:14px}
 .row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
 button{padding:13px;border:0;border-radius:10px;background:#2563eb;color:#fff;font:700 15px 'Kantumruy Pro',sans-serif;width:100%}
 button:disabled{opacity:.5}
 #status{margin-top:10px;font-size:14px;color:#fbbf24;min-height:20px}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+#top{padding:calc(env(safe-area-inset-top) + 30px) 12px 0;margin-bottom:8px}
+#stage{padding:0 12px 8px;border-bottom:1px solid #334155}
+#stage .row{margin-top:6px}#stage button{padding:10px}
+#status{margin-top:4px;font-size:13px;line-height:1.4;max-height:3em;overflow-y:auto}
+main{flex:1;overflow-y:auto;padding:0 12px 24px;min-height:0}
+.page{display:none}.page.on{display:block}
+nav{display:flex;background:#1e293b;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border-radius:0;padding:8px 0;font-size:11px;color:#94a3b8}
+nav button span{display:block;font-size:22px;line-height:1.3}
+nav button.on{color:#fff;background:#2563eb}
 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}header h1{margin:0}
 header button{width:auto;padding:10px 14px}
 #panel{position:fixed;inset:0;background:#0f172a;overflow-y:auto;padding:40px 14px 30px;z-index:9;display:none}
@@ -44,33 +55,39 @@ a.dl{display:block;text-align:center;background:#16a34a;color:#fff;padding:13px;
 </style>
 </head>
 <body>
-<header><h1>🎬 Word Video</h1><button id="open">⚙️ AI Settings</button></header>
+<div id="app">
+<header id="top"><h1>🎬 Word Video</h1><button id="open">⚙️ AI Settings</button></header>
+<div id="stage">
 <canvas id="cv"></canvas>
 <div class="row"><button id="prev">◀</button><button id="play">▶ Play</button><button id="next">▶▶</button></div>
 <div id="status"></div>
+</div>
+<main>
 
+<section class="page on" id="p-words">
+<div class="card"><b>🌐 Languages</b>
+<div class="row"><label>1st<select id="lang0"></select></label><label>2nd<select id="lang1"></select></label></div>
+<label>3rd (optional)<select id="lang2"></select></label></div>
 <div class="row"><button id="copy">📋 Copy AI prompt</button><button id="paste" class="alt">📥 Paste words</button></div>
 <textarea id="prompt" rows="6" readonly hidden></textarea>
-<label>Words (one per line)<br><small>emoji | English word | ខ្មែរ | English example | ឧទាហរណ៍ខ្មែរ</small>
-<textarea id="script" rows="7">🍎 | Apple | ផ្លែប៉ោម | I eat an apple every day. | ខ្ញុំញ៉ាំផ្លែប៉ោមរាល់ថ្ងៃ។
+<label>Words (one per line)<br><small id="format"></small>
+<textarea id="script" rows="9">🍎 | Apple | ផ្លែប៉ោម | I eat an apple every day. | ខ្ញុំញ៉ាំផ្លែប៉ោមរាល់ថ្ងៃ។
 📚 | Book | សៀវភៅ | This book is very good. | សៀវភៅនេះល្អណាស់។
 🏠 | House | ផ្ទះ | My house is small. | ផ្ទះរបស់ខ្ញុំតូច។
 💧 | Water | ទឹក | Please drink more water. | សូមផឹកទឹកឱ្យច្រើន។</textarea></label>
+</section>
 
-<details class="card" open><summary>🖼 Picture cards</summary>
-<small>Tap a picture or "Add photo" to use your own image.</small><div id="cards"></div>
-<input id="file" type="file" accept="image/*" hidden></details>
+<section class="page" id="p-pics">
+<div class="card"><b>🖼 Picture cards</b><br><small>Tap a picture or "Add photo" to use your own image.</small><div id="cards"></div>
+<input id="file" type="file" accept="image/*" hidden></div>
+</section>
 
+<section class="page" id="p-design">
 <div class="row">
 <label>Size<select id="size"><option value="1080x1920">9:16</option><option value="1920x1080">16:9</option><option value="1080x1080">1:1</option><option value="1080x1440">3:4</option></select></label>
 <label>Style<select id="style"><option>Blue</option><option>White</option><option>Green</option><option>Sunset</option></select></label>
 </div>
-
-<div class="row">
-<label>English voice<select id="ven"><option value="f">Female</option><option value="m">Male</option></select></label>
-<label>Khmer voice<select id="vkm"><option value="f">Female</option><option value="m">Male</option></select></label>
-</div>
-<details class="card" open><summary>👉 Pointing hand (ចង្អុលបង្ហាញ)</summary>
+<details class="card"><summary>👉 Pointing hand (ចង្អុលបង្ហាញ)</summary>
 <label>Hand style<select id="h_style">
 <option value="none">No hand</option>
 <option value="follow" selected>👆 Follow while reading</option>
@@ -84,16 +101,31 @@ a.dl{display:block;text-align:center;background:#16a34a;color:#fff;padding:13px;
 <details class="card"><summary>🎨 Text size and colors</summary>
 <div id="looks"></div>
 <div class="row"><button id="reset" class="alt">↺ Reset size and colors</button></div></details>
-<div class="card"><b>🔁 Read 2 times</b>
-<label class="ck"><input type="checkbox" id="r_en"> English word</label>
-<label class="ck"><input type="checkbox" id="r_km"> ពាក្យខ្មែរ (Khmer word)</label>
-<label class="ck"><input type="checkbox" id="r_exEn"> English example</label>
-<label class="ck"><input type="checkbox" id="r_exKm"> ឧទាហរណ៍ខ្មែរ (Khmer example)</label>
+</section>
+
+<section class="page" id="p-voice">
+<div class="card"><b>🗣 Voices</b><div id="voices"></div></div>
+<div class="card"><b>🔁 Read 2 times</b><div id="twice"></div>
 <small>For one line only, type *2 after it. Example: Apple *2</small></div>
-<div class="row"><button id="gen">🔊 Generate Audio</button><button id="exp">⬇ Export Video</button></div>
+<div class="row"><button id="gen">🔊 Generate Audio</button></div>
 <div class="row"><button id="regen" class="alt">🔄 Redo all voices</button><button id="regen1" class="alt">🔄 Redo this slide</button></div>
-<div id="out"></div>
+</section>
+
+<section class="page" id="p-export">
+<div class="card"><b>⬇ Export</b><br><small>Recording runs in real time. Keep this screen on until it finishes.</small>
+<div class="row"><button id="exp">⬇ Export Video</button></div>
+<div id="out"></div></div>
 <a class="tg" target="_blank" rel="noopener">✈️ Contact admin on Telegram</a>
+</section>
+</main>
+<nav>
+<button class="on" data-p="words"><span>📝</span>Words</button>
+<button data-p="pics"><span>🖼</span>Pictures</button>
+<button data-p="design"><span>🎨</span>Design</button>
+<button data-p="voice"><span>🔊</span>Voice</button>
+<button data-p="export"><span>⬇</span>Export</button>
+</nav>
+</div>
 
 <div id="panel"><div>
 <header><h1>⚙️ AI Settings</h1><button id="close">✔ Save</button></header>
@@ -115,9 +147,33 @@ a.dl{display:block;text-align:center;background:#16a34a;color:#fff;padding:13px;
 const $=id=>document.getElementById(id);
 const cv=$('cv'),g=cv.getContext('2d');
 const THEMES={Blue:['#1e3a8a','#0ea5e9','#fff','#0f172a','#2563eb'],White:['#f8fafc','#e2e8f0','#fff','#0f172a','#dc2626'],Green:['#064e3b','#10b981','#fff','#052e16','#047857'],Sunset:['#7c2d12','#f59e0b','#fffbeb','#431407','#c2410c']};
-const KEYS=['en','km','exEn','exKm'];
+// code: name, female voice, male voice, greeting
+const LANGS={
+  en:['English','en-US-JennyNeural','en-US-GuyNeural','Hello'],
+  km:['Khmer','km-KH-SreymomNeural','km-KH-PisethNeural','សួស្តី'],
+  zh:['Chinese','zh-CN-XiaoxiaoNeural','zh-CN-YunxiNeural','你好'],
+  th:['Thai','th-TH-PremwadeeNeural','th-TH-NiwatNeural','สวัสดี'],
+  vi:['Vietnamese','vi-VN-HoaiMyNeural','vi-VN-NamMinhNeural','Xin chào'],
+  ko:['Korean','ko-KR-SunHiNeural','ko-KR-InJoonNeural','안녕하세요'],
+  ja:['Japanese','ja-JP-NanamiNeural','ja-JP-KeitaNeural','こんにちは'],
+  fr:['French','fr-FR-DeniseNeural','fr-FR-HenriNeural','Bonjour'],
+  es:['Spanish','es-ES-ElviraNeural','es-ES-AlvaroNeural','Hola'],
+  de:['German','de-DE-KatjaNeural','de-DE-ConradNeural','Hallo'],
+  ru:['Russian','ru-RU-SvetlanaNeural','ru-RU-DmitryNeural','Привет'],
+  hi:['Hindi','hi-IN-SwaraNeural','hi-IN-MadhurNeural','नमस्ते'],
+  id:['Indonesian','id-ID-GadisNeural','id-ID-ArdiNeural','Halo'],
+  ms:['Malay','ms-MY-YasminNeural','ms-MY-OsmanNeural','Helo'],
+  lo:['Lao','lo-LA-KeomanyNeural','lo-LA-ChanthavongNeural','ສະບາຍດີ'],
+  my:['Burmese','my-MM-NilarNeural','my-MM-ThihaNeural','မင်္ဂလာပါ']
+};
+const SLOT={en:0,exEn:0,km:1,exKm:1,w3:2,ex3:2};
+let lang=['en','km',''];
+try{const v=JSON.parse(localStorage.getItem('wvlang'));if(v&&LANGS[v[0]]&&LANGS[v[1]])lang=v}catch(e){}
+const keysFor=()=>lang[2]?['en','km','w3','exEn','exKm','ex3']:['en','km','exEn','exKm'];
+let KEYS=keysFor();
+const label=k=>LANGS[lang[SLOT[k]]][0]+(k.startsWith('ex')?' example':' word');
 const cache=new Map();
-let slides=[],idx=0,shown=4,playing=false,token=0,ac,dest,sources=[];
+let slides=[],idx=0,shown=9,playing=false,token=0,ac,dest,sources=[];
 
 function parse(){
   slides=$('script').value.split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(p=>p.length>=3)
@@ -135,18 +191,18 @@ function wrap(text,max){
   if(line.trim())lines.push(line.trim());
   return lines;
 }
-const LOOK=[['emoji','Picture / emoji'],['en','English word'],['km','Khmer word'],['exEn','Eng. example'],['exKm','Khmer example'],['line','Line & number'],['card','Card'],['bg1','Background 1'],['bg2','Background 2']];
+const lookList=()=>[['emoji','Picture / emoji'],...KEYS.map(k=>[k,label(k)]),['line','Line & number'],['card','Card'],['bg1','Background 1'],['bg2','Background 2']];
 let look={size:{},color:{}};
 try{Object.assign(look,JSON.parse(localStorage.getItem('wvlook'))||{})}catch(e){}
 const saveLook=()=>{try{localStorage.setItem('wvlook',JSON.stringify(look))}catch(e){}};
 function col(id){
   if(look.color[id])return look.color[id];
   const [bg1,bg2,card,ink,accent]=THEMES[$('style').value].map(c=>c.length===4?'#'+[...c.slice(1)].map(x=>x+x).join(''):c);
-  return {bg1,bg2,card,emoji:ink,en:accent,km:ink,exEn:ink,exKm:accent,line:accent}[id];
+  return {bg1,bg2,card,emoji:ink,en:accent,km:ink,exEn:ink,exKm:accent,w3:accent,ex3:ink,line:accent}[id];
 }
 function buildLooks(){
   $('looks').innerHTML='';
-  for(const [id,name] of LOOK){
+  for(const [id,name] of lookList()){
     const row=document.createElement('div');row.className='look';
     const label=document.createElement('span');label.textContent=name;row.append(label);
     const range=document.createElement('input'),num=document.createElement('span');
@@ -169,12 +225,16 @@ function draw(){
   const c1=col('bg1'),c2=col('bg2'),card=col('card'),accent=col('line');
   const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,c1);bg.addColorStop(1,c2);
   g.fillStyle=bg;g.fillRect(0,0,W,H);
-  const s=slides[idx]; if(!s)return;
+  const s=slides[idx];
+  if(!s){g.fillStyle='#fff';g.textAlign='center';g.font=`700 ${Math.min(W,H)/20}px sans-serif`;g.fillText('No words yet',W/2,H/2);return}
   const u=Math.min(W,H)/1080, m=50*u;
   g.fillStyle=card;g.beginPath();g.roundRect(m,m,W-2*m,H-2*m,40*u);g.fill();
   g.textAlign='center';g.textBaseline='middle';
   // Build blocks, then shrink until they fit
-  const items=[['emoji',s.emoji,190,400,-1],['en',s.en,120,700,0],['km',s.km,90,700,1],['line','—',50,400,1.5],['exEn',s.exEn,56,400,2],['exKm',s.exKm,52,400,3]]
+  const n=KEYS.length/2;
+  const items=[['emoji',s.emoji,190,400,-1],
+    ...KEYS.map((k,i)=>[k,s[k],i<n?(i?90:120):(i>n?52:56),i<n?700:400,i]),
+    ['line','—',50,400,n-.5]].sort((a,b)=>a[4]-b[4])
     .map(([id,t,size,w,order])=>[t,size*(look.size[id]||100)/100,col(id),w,order,id]);
   const style=$('h_style').value,hs=110*u*$('h_size').value/100;
   const room=style==='side'||style==='mark'?hs*1.6:0;
@@ -272,11 +332,11 @@ function audio(){
   if(!ac){ac=new AudioContext();dest=ac.createMediaStreamDestination()}
   return ac.resume();
 }
-const VOICES={gemini:{en:{f:'Kore',m:'Puck'},km:{f:'Kore',m:'Puck'}},edge:{en:{f:'en-US-JennyNeural',m:'en-US-GuyNeural'},km:{f:'km-KH-SreymomNeural',m:'km-KH-PisethNeural'}}};
 let cfg={provider:'gemini',keys:[''],models:['gemini-3.1-flash-tts-preview','gemini-2.5-flash-preview-tts','gemini-2.5-pro-preview-tts'],model:0,link:'',ekey:''};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('wvcfg'))||{});const old=localStorage.getItem('gkey');if(old&&!cfg.keys.join(''))cfg.keys=[old]}catch(e){}
 const save=()=>{try{localStorage.setItem('wvcfg',JSON.stringify(cfg))}catch(e){}};
-const voiceFor=k=>{const l=k==='en'||k==='exEn'?'en':'km';return VOICES[cfg.provider][l][$(l==='en'?'ven':'vkm').value]};
+const gender=slot=>$('v'+slot)?$('v'+slot).value:'f';
+const voiceFor=k=>{const i=SLOT[k],m=gender(i)==='m';return cfg.provider==='edge'?LANGS[lang[i]][m?2:1]:(m?'Puck':'Kore')};
 const cacheKey=(text,voice)=>voice+'::'+text;
 
 function list(box,arr,isModel){
@@ -380,7 +440,7 @@ async function edgeAt(url,text,voice){
 const tts=(text,voice)=>cfg.provider==='edge'?edge(text,voice):gemini(text,voice);
 $('test').onclick=async()=>{
   $('test').disabled=true;$('tstat').textContent='Testing...';
-  try{await audio();const b=await tts('សួស្តី',voiceFor('km'));const src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start();$('tstat').textContent='✅ Working!'}
+  try{await audio();const b=await tts(LANGS[lang[1]][3],voiceFor('km'));const src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start();$('tstat').textContent='✅ Working!'}
   catch(e){$('tstat').textContent='❌ '+e.message}
   $('test').disabled=false;
 };
@@ -405,18 +465,24 @@ async function generate(list,redo){
 $('gen').onclick=()=>{parse();generate(slides,false)};
 $('regen').onclick=()=>{parse();generate(slides,true)};
 $('regen1').onclick=()=>{parse();if(slides[idx])generate([slides[idx]],true)};
-const SAMPLE=`Make 10 English-Khmer words about [TOPIC] for a word-learning video.
+const parts=()=>['emoji',...KEYS.map(label)].join(' | ');
+function sample(){
+  const names=lang.filter(Boolean).map(c=>LANGS[c][0]);
+  let t=`Make 10 ${names.join('-')} words about [TOPIC] for a word-learning video.
 Reply with the lines only: no numbers, no table, no explanation.
-One word per line, exactly 5 parts separated by |
-emoji | English word | Khmer word | English example sentence | Khmer example sentence
-Keep each example short and simple. Use natural Khmer.
+One word per line, exactly ${KEYS.length+1} parts separated by |
+${parts()}
+Keep each example short and simple. Use natural, correct ${names.join(', ')} in its own script.`;
+  if(lang.join()==='en,km,')t+=`
 
 Sample:
-🍎 | Apple | ផ្លែប៉ោម | I eat an apple every day. | ខ្ញុំញ៉ាំផ្លែប៉ោមរាល់ថ្ងៃ។
-🐶 | Dog | ឆ្កែ | The dog is cute. | ឆ្កែនេះគួរឱ្យស្រឡាញ់។`;
+🍎 | Apple | ផ្លែប៉ោម | I eat an apple every day. | ខ្ញុំញ៉ាំផ្លែប៉ោមរាល់ថ្ងៃ។`;
+  return t;
+}
 $('copy').onclick=async()=>{
-  try{await navigator.clipboard.writeText(SAMPLE);$('status').textContent='✅ Copied. Paste it into any AI and change [TOPIC].'}
-  catch(e){const p=$('prompt');p.hidden=false;p.value=SAMPLE;p.select();
+  const text=sample();
+  try{await navigator.clipboard.writeText(text);$('status').textContent='✅ Copied. Paste it into any AI and change [TOPIC].'}
+  catch(e){const p=$('prompt');p.hidden=false;p.value=text;p.select();
     $('status').textContent=document.execCommand('copy')?'✅ Copied. Paste it into any AI and change [TOPIC].':'Hold on the text below and copy it.'}
 };
 function useWords(text){
@@ -425,7 +491,8 @@ function useWords(text){
     .filter(l=>l.split('|').length>=3&&!/^[-:| ]+$/.test(l)&&!/^emoji\s*\|/i.test(l));
   if(!lines.length){$('status').textContent='❌ No word lines found. Copy the AI answer first.';return}
   $('script').value=lines.join('\n');idx=0;stop();parse();draw();cards();
-  $('status').textContent=`✅ ${lines.length} words added. Now tap Generate Audio.`;
+  $('status').textContent=`✅ ${lines.length} words added. Now open 🔊 Voice and tap Generate Audio.`;
+  saveScript();
 }
 $('paste').onclick=async()=>{
   try{useWords(await navigator.clipboard.readText())}
@@ -458,10 +525,10 @@ async function run(from){
     if(my!==token)return false;
     await wait(700);
   }
-  idx=slides.length-1;shown=4;cur=null;playing=false;$('play').textContent='▶ Play';draw();return true;
+  idx=slides.length-1;shown=9;cur=null;playing=false;$('play').textContent='▶ Play';draw();return true;
 }
 function stop(){
-  token++;playing=false;shown=4;cur=null;sources.forEach(s=>{try{s.stop()}catch(e){}});sources=[];
+  token++;playing=false;shown=9;cur=null;sources.forEach(s=>{try{s.stop()}catch(e){}});sources=[];
   $('play').textContent='▶ Play';draw();
 }
 $('play').onclick=async()=>{if(playing)return stop();parse();if(!slides.length)return;await audio();run(0)};
@@ -493,10 +560,54 @@ $('exp').onclick=async()=>{
   a.textContent='💾 Download Video';$('out').append(a);
   $('status').textContent='✅ Video ready.';
 };
-KEYS.forEach(k=>{const c=$('r_'+k);try{c.checked=localStorage.getItem('r_'+k)==='1'}catch(e){}c.onchange=()=>{try{localStorage.setItem('r_'+k,c.checked?'1':'0')}catch(e){}}});
-['script','size'].forEach(id=>$(id).oninput=()=>{stop();parse();draw();cards()});
+$('script').oninput=()=>{stop();parse();draw();cards();saveScript()};
+$('size').onchange=()=>{try{localStorage.setItem('size',$('size').value)}catch(e){}draw()};
 $('style').onchange=()=>{look.color={};saveLook();buildLooks();stop();draw()};
-buildLooks();
+const scriptKey=()=>'wvscript:'+lang.join('-');
+const saveScript=()=>{try{localStorage.setItem(scriptKey(),$('script').value)}catch(e){}};
+function buildLang(){
+  $('format').textContent=parts();
+  $('voices').innerHTML='';$('twice').innerHTML='';
+  lang.forEach((c,i)=>{
+    if(!c)return;
+    const l=document.createElement('label');l.textContent=LANGS[c][0]+' voice';
+    const sel=document.createElement('select');sel.id='v'+i;sel.add(new Option('Female','f'));sel.add(new Option('Male','m'));
+    try{sel.value=localStorage.getItem('wvvoice'+i)||'f'}catch(e){}
+    sel.onchange=()=>{try{localStorage.setItem('wvvoice'+i,sel.value)}catch(e){}};
+    l.append(sel);$('voices').append(l);
+  });
+  for(const k of KEYS){
+    const l=document.createElement('label');l.className='ck';
+    const c=document.createElement('input');c.type='checkbox';c.id='r_'+k;
+    try{c.checked=localStorage.getItem('r_'+k)==='1'}catch(e){}
+    c.onchange=()=>{try{localStorage.setItem('r_'+k,c.checked?'1':'0')}catch(e){}};
+    l.append(c,' '+label(k));$('twice').append(l);
+  }
+  buildLooks();
+}
+for(let i=0;i<3;i++){
+  const sel=$('lang'+i);
+  if(i===2)sel.add(new Option('None',''));
+  for(const [c,v] of Object.entries(LANGS))sel.add(new Option(v[0],c));
+  sel.value=lang[i];
+  sel.onchange=()=>{
+    stop();saveScript();
+    lang[i]=sel.value;KEYS=keysFor();
+    try{localStorage.setItem('wvlang',JSON.stringify(lang))}catch(e){}
+    // each language set keeps its own word list
+    let saved=null;try{saved=localStorage.getItem(scriptKey())}catch(e){}
+    $('script').value=saved||'';idx=0;$('prompt').hidden=true;$('out').innerHTML='';
+    buildLang();parse();draw();cards();
+    $('status').textContent=saved?'✅ Saved words loaded.':'Tap Copy AI prompt, then Paste words.';
+  };
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id==='p-'+b.dataset.p));
+  document.querySelector('main').scrollTop=0;
+});
+try{const v=localStorage.getItem(scriptKey());if(v)$('script').value=v;$('size').value=localStorage.getItem('size')||'1080x1920'}catch(e){}
+buildLang();
 for(const id of ['h_style','h_skin','h_size']){
   const c=$(id);try{const v=localStorage.getItem(id);if(v!==null)c.value=v}catch(e){}
   c.oninput=()=>{try{localStorage.setItem(id,c.value)}catch(e){}draw()};
